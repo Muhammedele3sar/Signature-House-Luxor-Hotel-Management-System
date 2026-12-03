@@ -1,0 +1,4 @@
+# Prevent access to uploaded editor packages and database backups.
+<FilesMatch "(?i)\.(?:zip|sql|bak|old|log|tar|gz)$">
+    Require all denied
+</FilesMatch>

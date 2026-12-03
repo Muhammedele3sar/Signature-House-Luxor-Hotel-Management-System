@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 248 250 252;
+    --foreground: 15 23 42;
+    --surface: 255 255 255;
+    --surface-secondary: 241 245 249;
+    --surface-elevated: 255 255 255;
+    --card: 255 255 255;
+    --card-foreground: 15 23 42;
+    --popover: 255 255 255;
+    --popover-foreground: 15 23 42;
+    --primary: 198 154 57;
+    --primary-foreground: 11 15 23;
+    --secondary: 241 245 249;
+    --secondary-foreground: 30 41 59;
+    --muted: 241 245 249;
+    --muted-foreground: 100 116 139;
+    --accent: 251 246 238;
+    --accent-foreground: 164 123 37;
+    --border: 226 232 240;
+    --input: 226 232 240;
+    --ring: 198 154 57;
+    --success: 5 150 105;
+    --warning: 217 119 6;
+    --danger: 225 29 72;
+    --info: 37 99 235;
+  }
+
+  .dark {
+    --background: 7 9 14;
+    --foreground: 241 245 249;
+    --surface: 14 19 31;
+    --surface-secondary: 17 24 39;
+    --surface-elevated: 22 30 46;
+    --card: 14 19 31;
+    --card-foreground: 248 250 252;
+    --popover: 17 24 39;
+    --popover-foreground: 248 250 252;
+    --primary: 223 183 90;
+    --primary-foreground: 11 15 23;
+    --secondary: 30 41 59;
+    --secondary-foreground: 226 232 240;
+    --muted: 22 30 46;
+    --muted-foreground: 148 163 184;
+    --accent: 38 31 17;
+    --accent-foreground: 223 183 90;
+    --border: 30 41 59;
+    --input: 30 41 59;
+    --ring: 223 183 90;
+    --success: 16 185 129;
+    --warning: 245 158 11;
+    --danger: 244 63 94;
+    --info: 59 130 246;
+  }
+
+  body {
+    @apply bg-background text-foreground transition-colors duration-200;
+    font-family: 'Plus Jakarta Sans', 'Cairo', 'Alexandria', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  [dir="rtl"] body,
+  [dir="rtl"] {
+    font-family: 'Cairo', 'Alexandria', system-ui, sans-serif !important;
+  }
+
+  /* Accessible keyboard focus indicators */
+  :focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .pms-card {
+    @apply bg-card text-card-foreground rounded-2xl border border-border shadow-sm transition-colors duration-200;
+  }
+
+  .pms-input {
+    @apply w-full bg-surface-secondary border border-border rounded-xl text-foreground placeholder:text-muted-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/20 transition-colors;
+  }
+
+  .pms-btn-primary {
+    background: linear-gradient(135deg, #DFB75A 0%, #C69A39 50%, #A47B25 100%);
+    @apply text-[#0B0F17] font-bold rounded-xl shadow-sm hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-50 disabled:pointer-events-none;
+  }
+}
+
+@layer utilities {
+  .gold-gradient-bg {
+    background: linear-gradient(135deg, #DFB75A 0%, #C69A39 50%, #A47B25 100%);
+  }
+
+  .gold-gradient-text {
+    background: linear-gradient(135deg, #F3E2B8 0%, #C69A39 50%, #9E7422 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* Respect user reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Printable Chart & Invoice Stylesheet */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  :root,
+  html,
+  html.dark {
+    color-scheme: light !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  html,
+  body,
+  #root,
+  main,
+  .print-layout-reset {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  html.dark *,
+  html.dark *::before,
+  html.dark *::after {
+    background-color: transparent !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+}

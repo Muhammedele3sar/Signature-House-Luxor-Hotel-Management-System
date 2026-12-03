@@ -1,0 +1,26 @@
+
+Options -MultiViews
+
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /dashboard/
+
+    # HTTPS and canonical hostname are enforced in the root .htaccess.
+
+    # Canonical clean URLs for regular GET requests.
+    # POST requests are not redirected.
+    RewriteCond %{REQUEST_METHOD} =GET
+    RewriteCond %{THE_REQUEST} \s/+dashboard/(index|apartments|apartment-images|services|gallery|blog|faq|bookings|calendar|messages|users|settings|under-construction|login|logout|dashboard|apartment-form|blog-form)\.php[?\s] [NC]
+    RewriteRule ^index\.php$ https://signaturehouseluxor.com/dashboard/ [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} =GET
+    RewriteCond %{THE_REQUEST} \s/+dashboard/([a-z-]+)\.php[?\s] [NC]
+    RewriteRule ^([a-z-]+)\.php$ https://signaturehouseluxor.com/dashboard/$1/ [R=301,L,NE]
+
+    # Internal routing without .php extension.
+    RewriteRule ^(apartments|apartment-images|services|gallery|blog|faq|bookings|calendar|messages|users|settings|under-construction|login|logout|dashboard|apartment-form|blog-form)/?$ $1.php [L,QSA,NC]
+</IfModule>

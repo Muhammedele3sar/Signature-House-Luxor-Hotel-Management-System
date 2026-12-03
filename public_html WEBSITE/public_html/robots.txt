@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# Private administration and server-side application files.
+# Robots directives are not access controls.
+Disallow: /dashboard/
+Disallow: /inc/
+Disallow: /old2/
+Disallow: /db-manager.php
+Disallow: /not-found.php
+
+
+
+# This endpoint is generated automatically from published site content.
+Sitemap: https://signaturehouseluxor.com/sitemap.xml

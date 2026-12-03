@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/jpeg" href="/logo.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signature House Luxor — نظام إدارة العقارات والضيافة</title>
+    <!-- Prevent theme & direction flash before React hydration -->
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('shl_pms_theme') || 'system';
+          var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolved = savedTheme === 'system' ? (systemDark ? 'dark' : 'light') : savedTheme;
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(resolved === 'dark' ? 'dark' : 'light');
+          root.style.colorScheme = resolved === 'dark' ? 'dark' : 'light';
+
+          var savedLang = localStorage.getItem('shl_pms_lang') || 'ar';
+          root.setAttribute('dir', savedLang === 'ar' ? 'rtl' : 'ltr');
+          root.setAttribute('lang', savedLang);
+        } catch (e) {}
+      })();
+    </script>
+    <!-- Modern Bilingual Typography: Cairo & Alexandria (AR) + Plus Jakarta Sans (EN) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-background text-foreground antialiased selection:bg-primary/25">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
