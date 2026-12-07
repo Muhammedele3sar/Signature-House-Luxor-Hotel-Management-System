@@ -1962,8 +1962,24 @@ html.dark .hero-booking-field label {
     color: #ffd68a !important;
 }
 
-html.dark .hero-booking-input input {
+html.dark .hero-booking-input input,
+html.dark .hero-booking-counter input,
+html.dark .hero-mini-stepper input,
+html.dark #hero_adults,
+html.dark #hero_children {
     color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+html.dark .hero-booking-counter input,
+html.dark .hero-mini-stepper input {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(223, 183, 90, 0.28) !important;
+}
+
+html.dark .hero-booking-input input::placeholder {
+    color: #94a3b8 !important;
 }
 
 html.dark .meta {

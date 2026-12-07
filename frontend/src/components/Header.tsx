@@ -18,8 +18,14 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
-  const { language, setLanguage, currentUser, currentRole, logout, hasPermission, t } = useApp();
+  const { language, setLanguage, currentUser, currentRole, logout, hasPermission, systemSettings, t } = useApp();
   const navigate = useNavigate();
+
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -197,6 +203,27 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
             </div>
           )}
         </div>
+
+        {systemSettings.showHeaderDateTime !== false && (
+          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-secondary border border-border text-xs font-semibold text-foreground tabular-nums">
+            <span>
+              {now.toLocaleDateString(language === 'ar' ? 'ar-EG' : 'en-GB', {
+                weekday: 'short',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+              })}
+            </span>
+            <span className="text-muted-foreground">•</span>
+            <span className="text-primary font-bold">
+              {now.toLocaleTimeString(language === 'ar' ? 'ar-EG' : 'en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+              })}
+            </span>
+          </div>
+        )}
 
         {/* Divider */}
         <div className="hidden sm:block w-px h-6 bg-border mx-0.5" />

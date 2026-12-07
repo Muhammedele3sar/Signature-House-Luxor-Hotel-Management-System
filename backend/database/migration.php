@@ -9,7 +9,11 @@ declare(strict_types=1);
 
 function runMigration(PDO $pdo): void {
     $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-    $autoId = $driver === 'pgsql' ? 'UUID PRIMARY KEY' : 'TEXT PRIMARY KEY';
+    $autoId = $driver === 'pgsql'
+        ? 'UUID PRIMARY KEY'
+        : ($driver === 'mysql' ? 'VARCHAR(64) PRIMARY KEY' : 'TEXT PRIMARY KEY');
+    $strKey = $driver === 'mysql' ? 'VARCHAR(191)' : 'TEXT';
+    $tableOpts = $driver === 'mysql' ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
 
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS floors (
@@ -29,7 +33,7 @@ function runMigration(PDO $pdo): void {
 
         CREATE TABLE IF NOT EXISTS rooms (
             id {$autoId},
-            room_number TEXT UNIQUE,
+            room_number {$strKey} UNIQUE,
             floor_id TEXT,
             room_type_id TEXT,
             operational_status TEXT DEFAULT 'clean',
@@ -48,7 +52,7 @@ function runMigration(PDO $pdo): void {
 
         CREATE TABLE IF NOT EXISTS reservations (
             id {$autoId},
-            reference_no TEXT UNIQUE,
+            reference_no {$strKey} UNIQUE,
             guest_id TEXT,
             room_id TEXT,
             check_in_date TEXT,
@@ -103,7 +107,7 @@ function runMigration(PDO $pdo): void {
         CREATE TABLE IF NOT EXISTS users (
             id {$autoId},
             name TEXT,
-            email TEXT UNIQUE,
+            email {$strKey} UNIQUE,
             password TEXT,
             role TEXT,
             permissions TEXT,
@@ -117,33 +121,33 @@ function runMigration(PDO $pdo): void {
         );
 
         CREATE TABLE IF NOT EXISTS ai_conversations (
-            id TEXT PRIMARY KEY,
+            id {$autoId},
             user_id TEXT NOT NULL,
-            title TEXT DEFAULT 'New Conversation',
+            title TEXT,
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL
-        );
+        ){$tableOpts};
 
         CREATE TABLE IF NOT EXISTS ai_messages (
-            id TEXT PRIMARY KEY,
+            id {$autoId},
             conversation_id TEXT NOT NULL,
             role TEXT NOT NULL,
             content TEXT NOT NULL,
             tool_calls_json TEXT,
             created_at TEXT NOT NULL
-        );
+        ){$tableOpts};
 
         CREATE TABLE IF NOT EXISTS ai_audit_logs (
-            id TEXT PRIMARY KEY,
+            id {$autoId},
             user_id TEXT,
             action TEXT,
             context_json TEXT,
             created_at TEXT
-        );
+        ){$tableOpts};
 
         CREATE TABLE IF NOT EXISTS website_pages (
             id {$autoId},
-            slug TEXT UNIQUE,
+            slug {$strKey} UNIQUE,
             title_en TEXT,
             title_ar TEXT,
             content_en TEXT,
@@ -172,7 +176,7 @@ function runMigration(PDO $pdo): void {
 
         CREATE TABLE IF NOT EXISTS website_accommodations (
             id {$autoId},
-            slug TEXT UNIQUE,
+            slug {$strKey} UNIQUE,
             room_type_id TEXT,
             title_en TEXT,
             title_ar TEXT,
@@ -217,9 +221,9 @@ function runMigration(PDO $pdo): void {
         );
 
         CREATE TABLE IF NOT EXISTS website_settings (
-            key TEXT PRIMARY KEY,
-            value TEXT
-        );
+            `key` {$strKey} PRIMARY KEY,
+            `value` TEXT
+        ){$tableOpts};
     ");
 
     // Seed Floors

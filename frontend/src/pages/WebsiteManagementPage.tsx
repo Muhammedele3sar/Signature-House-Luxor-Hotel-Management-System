@@ -175,7 +175,8 @@ export const WebsiteManagementPage: React.FC = () => {
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await fetch('http://127.0.0.1:8000/api/v1/website/settings', {
+      const apiBase = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api/v1').replace(/\/$/, '');
+      await fetch(`${apiBase}/website/settings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(siteSettings),

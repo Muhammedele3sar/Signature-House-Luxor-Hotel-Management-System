@@ -242,6 +242,22 @@ export const SettingsPage: React.FC = () => {
                 className="pms-input p-2.5 tabular-nums"
               />
             </div>
+            <div className="sm:col-span-2 flex items-center justify-between p-3 rounded-xl bg-surface-secondary border border-border">
+              <div>
+                <div className="text-xs font-bold text-foreground">
+                  {language === 'ar' ? 'إظهار التاريخ والساعة الحية في الهيدر' : 'Show Live Date & Clock in Header'}
+                </div>
+                <div className="text-[11px] text-muted-foreground">
+                  {language === 'ar' ? 'عرض تاريخ اليوم والوقت الحالي بشكل مباشر في الشريط العلوي' : 'Display current date and live clock in the top header bar'}
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={draft.showHeaderDateTime !== false}
+                onChange={(e) => setDraft({ ...draft, showHeaderDateTime: e.target.checked })}
+                className="w-4 h-4 accent-primary cursor-pointer"
+              />
+            </div>
             <div>
               <label className="block text-foreground font-bold mb-1">{t.standardCheckOut}</label>
               <input

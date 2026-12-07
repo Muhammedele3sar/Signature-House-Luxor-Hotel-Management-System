@@ -31,7 +31,7 @@ export const LoginPage: React.FC = () => {
     setError(null);
   };
 
-  const demoAccounts = [
+  const demoAccounts = import.meta.env.DEV ? [
     {
       email: 'admin@signatureluxor.com',
       label: language === 'ar' ? 'مدير النظام' : 'Admin',
@@ -56,7 +56,7 @@ export const LoginPage: React.FC = () => {
       bg: 'bg-amber-50 dark:bg-amber-950/40',
       border: 'border-amber-200 dark:border-amber-800',
     },
-  ];
+  ] : [];
 
   return (
     <div className="min-h-screen w-screen bg-slate-100 dark:bg-[#070A10] flex flex-col font-sans select-none transition-colors duration-300">

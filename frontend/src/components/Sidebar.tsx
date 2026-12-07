@@ -38,7 +38,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
       items: [
         { key: 'dashboard', to: '/', label: t.navDashboard, icon: LayoutDashboard },
         { key: 'ai', to: '/ai', label: 'SIGNATURE AI ✦', icon: Sparkles, alwaysShow: true },
-        { key: 'front_desk', to: '/front-desk', label: t.navFrontDesk, icon: ConciergeBell },
         { key: 'calendar', to: '/calendar', label: t.navCalendar, icon: CalendarDays },
         { key: 'daily_chart', to: '/daily-chart', label: t.navDailyChart, icon: FileSpreadsheet },
       ]

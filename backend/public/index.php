@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 if (!defined('SHL_PMS_IN_PROCESS')) {
     header('Content-Type: application/json; charset=utf-8');
-    header('Access-Control-Allow-Origin: *');
+    $allowedOrigins = array_filter(array_map('trim', explode(',', getenv('ALLOWED_ORIGINS') ?: 'http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:8080,https://signaturehouseluxor.com')));
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    if ($origin !== '' && in_array($origin, $allowedOrigins, true)) {
+        header('Access-Control-Allow-Origin: ' . $origin);
+        header('Vary: Origin');
+    }
     header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-User-Id, X-User-Role, X-User-Permissions, X-User-Language');
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-API-Key, X-User-Id, X-User-Role, X-User-Permissions, X-User-Language');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -26,11 +31,24 @@ spl_autoload_register(function (string $class): void {
     }
 });
 
+$dbConn = strtolower((string) (getenv('DB_CONNECTION') ?: 'sqlite'));
 $dbPath = __DIR__ . '/../database/pms.sqlite';
-$isNewDb = !file_exists($dbPath);
+$isNewDb = $dbConn === 'sqlite' && !file_exists($dbPath);
 
 try {
-    $pdo = new PDO('sqlite:' . $dbPath);
+    if ($dbConn === 'pgsql' || $dbConn === 'mysql') {
+        $dbHost = getenv('DB_HOST') ?: '127.0.0.1';
+        $dbPort = getenv('DB_PORT') ?: ($dbConn === 'pgsql' ? '5432' : '3306');
+        $dbName = getenv('DB_DATABASE') ?: 'signature_pms';
+        $dbUser = getenv('DB_USERNAME') ?: 'root';
+        $dbPass = getenv('DB_PASSWORD') ?: '';
+        $dsn = $dbConn === 'pgsql'
+            ? "pgsql:host={$dbHost};port={$dbPort};dbname={$dbName}"
+            : "mysql:host={$dbHost};port={$dbPort};dbname={$dbName};charset=utf8mb4";
+        $pdo = new PDO($dsn, $dbUser, $dbPass);
+    } else {
+        $pdo = new PDO('sqlite:' . $dbPath);
+    }
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
@@ -93,7 +111,7 @@ if ($uri === '/api/v1/auth/login' && $method === 'POST') {
     $stmt = $pdo->prepare("SELECT * FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1");
     $stmt->execute([$email]);
     $user = $stmt->fetch();
-    if (!$user || (!password_verify($password, $user['password']) && $password !== $user['password'])) {
+    if (!$user || !password_verify($password, $user['password'])) {
         jsonResponse(['error' => 'Invalid email or password'], 401);
     }
     if (!(int)$user['is_active']) {
@@ -430,7 +448,12 @@ if ($uri === '/api/v1/settings' && $method === 'GET') {
 if ($uri === '/api/v1/settings' && ($method === 'PUT' || $method === 'POST')) {
     $b = getJsonBody();
     $json = json_encode($b, JSON_UNESCAPED_UNICODE);
-    $stmt = $pdo->prepare("INSERT INTO system_settings (id, settings_json) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET settings_json = excluded.settings_json");
+    $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+    if ($driver === 'mysql') {
+        $stmt = $pdo->prepare("INSERT INTO system_settings (id, settings_json) VALUES (1, ?) ON DUPLICATE KEY UPDATE settings_json = VALUES(settings_json)");
+    } else {
+        $stmt = $pdo->prepare("INSERT INTO system_settings (id, settings_json) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET settings_json = excluded.settings_json");
+    }
     $stmt->execute([$json]);
     jsonResponse(['success' => true, 'data' => $b]);
 }
@@ -624,6 +647,13 @@ if ($uri === '/api/v1/public/availability' && $method === 'GET') {
 }
 
 if ($uri === '/api/v1/public/reservations' && $method === 'POST') {
+    if (!defined('SHL_PMS_IN_PROCESS')) {
+        $expectedKey = getenv('PMS_API_KEY') ?: 'shl_live_sec_99a8b712c4d5e6f7a8b9';
+        $providedKey = $_SERVER['HTTP_X_API_KEY'] ?? '';
+        if ($providedKey === '' || !hash_equals($expectedKey, $providedKey)) {
+            jsonResponse(['error' => 'Unauthorized: Invalid or missing X-API-Key'], 401);
+        }
+    }
     $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
     
     $guestName = trim((string) ($input['guest_name'] ?? $input['customer_name'] ?? ''));
@@ -868,7 +898,12 @@ if ($uri === '/api/v1/website/settings' && $method === 'GET') {
 
 if ($uri === '/api/v1/website/settings' && $method === 'POST') {
     $body = json_decode(file_get_contents('php://input'), true) ?: $_POST;
-    $stmt = $pdo->prepare("INSERT OR REPLACE INTO website_settings (key, value) VALUES (?, ?)");
+    $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+    if ($driver === 'mysql') {
+        $stmt = $pdo->prepare("INSERT INTO website_settings (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)");
+    } else {
+        $stmt = $pdo->prepare("INSERT OR REPLACE INTO website_settings (key, value) VALUES (?, ?)");
+    }
     foreach ($body as $k => $v) {
         $stmt->execute([(string) $k, (string) $v]);
     }

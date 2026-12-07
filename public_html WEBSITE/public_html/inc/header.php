@@ -44,7 +44,11 @@ $seoSchema = seo_structured_data($seoPage, $seoContext);
 <link rel="canonical" href="<?= h($seoPage['canonical']); ?>">
 <meta property="og:type" content="<?= h($seoPage['type']); ?>">
 <meta property="og:site_name" content="<?= h(setting('site_name', 'Signature House Luxor')); ?>">
-<meta property="og:locale" content="en_US">
+<?php
+$ogLocaleMap = ['en' => 'en_US', 'ar' => 'ar_EG', 'fr' => 'fr_FR', 'de' => 'de_DE', 'zh' => 'zh_CN'];
+$ogLocale = $ogLocaleMap[current_lang()] ?? 'en_US';
+?>
+<meta property="og:locale" content="<?= h($ogLocale); ?>">
 <meta property="og:title" content="<?= h($seoPage['title']); ?>">
 <meta property="og:description" content="<?= h($seoPage['description']); ?>">
 <meta property="og:url" content="<?= h($seoPage['canonical']); ?>">

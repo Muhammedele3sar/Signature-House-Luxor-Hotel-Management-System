@@ -58,7 +58,9 @@ export type ReservationStatus =
 export type BookingSource =
   | 'reception'
   | 'official_website'
-  | 'booking_com';
+  | 'booking_com'
+  | 'airbnb'
+  | 'agoda';
 
 export interface Guest {
   id: string;
@@ -87,6 +89,7 @@ export interface SystemSettings {
   checkOutTime: string;
   groqApiKey?: string;
   geminiApiKey?: string;
+  showHeaderDateTime?: boolean;
 }
 
 export type BookingType = 'individual' | 'group';

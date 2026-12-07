@@ -7,7 +7,8 @@ export const CalendarPage: React.FC = () => {
   const { rooms, reservations, t, language } = useApp();
   const [selectedFloor, setSelectedFloor] = useState<number | 'ALL'>('ALL');
   const [selectedRes, setSelectedRes] = useState<Reservation | null>(null);
-  const [startDateStr, setStartDateStr] = useState('2026-11-24');
+  const getTodayStr = () => new Date().toISOString().split('T')[0];
+  const [startDateStr, setStartDateStr] = useState(getTodayStr);
   const [daysCount, setDaysCount] = useState<7 | 14 | 30>(14);
 
   const shiftDays = (delta: number) => {
@@ -17,7 +18,7 @@ export const CalendarPage: React.FC = () => {
   };
 
   const jumpToToday = () => {
-    setStartDateStr('2026-11-24');
+    setStartDateStr(getTodayStr());
   };
 
   const baseStartDate = new Date(startDateStr);

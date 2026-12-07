@@ -1166,7 +1166,7 @@ font-size: 12px;
 
 </style>
 <section class="hero">
-<img class="hero-bg" src="<?= h(asset('images/signaturehouseluxor.webp')); ?>" alt="<?= h(setting('site_name', 'Signature House Luxor')); ?>" width="1920" height="900" fetchpriority="high" decoding="async" >
+<img class="hero-bg" src="<?= h(asset('images/hero-bedroom.jpg')); ?>" alt="<?= h(setting('site_name', 'Signature House Luxor')); ?>" width="1920" height="900" fetchpriority="high" decoding="async" >
 <div class="hero-overlay"></div>
 <div class="container">
 <div class="hero-content">

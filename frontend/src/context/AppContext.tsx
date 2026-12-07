@@ -110,6 +110,7 @@ const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   checkOutTime: '11:00',
   groqApiKey: import.meta.env.VITE_GROQ_API_KEY || '',
   geminiApiKey: '',
+  showHeaderDateTime: true,
 };
 
 const loadStoredSettings = (): SystemSettings => {

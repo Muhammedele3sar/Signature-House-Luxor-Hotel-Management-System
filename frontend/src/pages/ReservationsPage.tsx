@@ -60,7 +60,8 @@ export const ReservationsPage: React.FC = () => {
     updateReservationStatus,
     systemSettings,
     t,
-    language
+    language,
+    isDateRangeAvailable,
   } = useApp();
 
   const [searchParams] = useSearchParams();
@@ -664,7 +665,9 @@ export const ReservationsPage: React.FC = () => {
                       }}
                       className="pms-input p-2.5"
                     >
-                      {rooms.map(r => (
+                      {rooms
+                        .filter(r => editingResId ? true : isDateRangeAvailable(r.id, formData.checkIn, formData.checkOut))
+                        .map(r => (
                         <option key={r.id} value={r.id}>
                           {language === 'ar' ? `الوحدة ${r.roomNumber} (${r.floorLabel}) — ${r.type}` : `Unit ${r.roomNumber} (${r.floorLabel}) — ${r.type}`}
                         </option>
@@ -683,6 +686,8 @@ export const ReservationsPage: React.FC = () => {
                       <option value="reception">{language === 'ar' ? 'مكتب الاستقبال (Reception)' : 'Reception / Front Desk'}</option>
                       <option value="official_website">{language === 'ar' ? 'الموقع الرسمي (Official Website)' : 'Official Website'}</option>
                       <option value="booking_com">Booking.com</option>
+                      <option value="airbnb">Airbnb</option>
+                      <option value="agoda">Agoda</option>
                     </select>
                   </div>
                 </div>
@@ -815,11 +820,33 @@ export const ReservationsPage: React.FC = () => {
                       {language === 'ar' ? 'العربون / المدفوع' : 'Deposit / Paid'}
                     </label>
                     <input
-                      type="number"
-                      value={formData.amountPaid}
-                      onChange={(e) => setFormData({ ...formData, amountPaid: Number(e.target.value) })}
+                      type="text"
+                      inputMode="decimal"
+                      value={formData.amountPaid === 0 ? '' : String(formData.amountPaid)}
+                      placeholder="0"
+                      onChange={(e) => {
+                        const cleaned = e.target.value.replace(/[^0-9.]/g, '');
+                        setFormData({ ...formData, amountPaid: cleaned === '' ? 0 : Number(cleaned) });
+                      }}
                       className="pms-input p-2.5"
                     />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground mb-1.5">
+                      {language === 'ar' ? 'طريقة الدفع' : 'Payment Method'}
+                    </label>
+                    <select
+                      value={formData.paymentMethod}
+                      onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value as PaymentMethod })}
+                      className="pms-input p-2.5"
+                    >
+                      <option value="cash">{language === 'ar' ? 'نقدي (Cash)' : 'Cash'}</option>
+                      <option value="visa">{language === 'ar' ? 'فيزا / بطاقة بنكية (Visa)' : 'Visa / Card'}</option>
+                      <option value="booking_com">{language === 'ar' ? 'دفع عبر Booking.com' : 'Booking.com Payment'}</option>
+                      <option value="bank_transfer">{language === 'ar' ? 'تحويل بنكي' : 'Bank Transfer'}</option>
+                      <option value="instapay">{language === 'ar' ? 'إنستاباي (InstaPay)' : 'InstaPay'}</option>
+                      <option value="vodafone_cash">{language === 'ar' ? 'فودافون كاش' : 'Vodafone Cash'}</option>
+                    </select>
                   </div>
                 </div>
 
